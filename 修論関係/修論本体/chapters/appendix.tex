@@ -1,0 +1,80 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{期待値の計算の詳細}
+\label{app:derivation}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+本付録では，第\ref{chap:analysis}章の式\eqref{eq:S3}，\eqref{eq:S31}，\eqref{eq:S32}の導出の詳細を示す．
+
+\section{第3項の期待値}
+\label{app:S3}
+
+通信経路 $(i,j)\in\mathcal{E}$ ごとに
+\begin{equation}
+\bfS_{i,j}\triangleq\bfe_i(\bfe_i-\bfe_j)^\T\otimes\bfI_n
+\end{equation}
+とおくと，式\eqref{eq:sublaplacian}より $\hat{\bfL}(k)=\sum_{(i,j)\in\mathcal{E}}\delta_{i,j}(k)\bfS_{i,j}$ である．したがって
+\begin{equation}
+\E\bigl[\hat{\bfL}(k)^\T\bfR\hat{\bfL}(k)\bigr]
+=\sum_{(i,j)\in\mathcal{E}}\sum_{(i',j')\in\mathcal{E}}\E[\delta_{i,j}\delta_{i',j'}]\,\bfS_{i,j}^\T\bfR\bfS_{i',j'}
+\end{equation}
+となる．
+異なる通信経路の独立性より，$(i,j)\neq(i',j')$ のとき $\E[\delta_{i,j}\delta_{i',j'}]=p_{i,j}p_{i',j'}$ である．
+一方，$(i,j)=(i',j')$ のときは式\eqref{eq:binary}より $\E[\delta_{i,j}^2]=p_{i,j}$ である．
+そこで，すべての組について $p_{i,j}p_{i',j'}$ とおいた和を作り，対角の組 $(i,j)=(i',j')$ についてだけ差 $p_{i,j}-p_{i,j}^2$ を補うと，
+\begin{equation}
+\E\bigl[\hat{\bfL}(k)^\T\bfR\hat{\bfL}(k)\bigr]
+=\Bigl(\sum_{(i,j)\in\mathcal{E}}p_{i,j}\bfS_{i,j}\Bigr)^\T\bfR\Bigl(\sum_{(i,j)\in\mathcal{E}}p_{i,j}\bfS_{i,j}\Bigr)
++\sum_{(i,j)\in\mathcal{E}}(p_{i,j}-p_{i,j}^2)\,\bfS_{i,j}^\T\bfR\bfS_{i,j}
+\end{equation}
+を得る．
+右辺第1項の括弧内は $\E[\hat{\bfL}(k)]=\hat{\bfL}_P$ である．
+第2項の各項は，クロネッカー積の混合積の性質を用いて
+\begin{equation}
+\begin{split}
+\bfS_{i,j}^\T\bfR\bfS_{i,j}
+&=\bigl\{(\bfe_i-\bfe_j)\otimes\bfI_n\bigr\}(\bfe_i^\T\otimes\bfI_n)\bfR(\bfe_i\otimes\bfI_n)\bigl\{(\bfe_i-\bfe_j)^\T\otimes\bfI_n\bigr\}\\
+&=\bigl\{(\bfe_i-\bfe_j)\otimes\bfI_n\bigr\}\bfR_i\bigl\{(\bfe_i-\bfe_j)^\T\otimes\bfI_n\bigr\}
+=(\bfe_i-\bfe_j)(\bfe_i-\bfe_j)^\T\otimes\bfR_i
+\end{split}
+\end{equation}
+と計算できる．ここで $(\bfe_i^\T\otimes\bfI_n)\bfR(\bfe_i\otimes\bfI_n)=\bfR_i$ は $\bfR$ の第 $i$ 対角ブロックである．
+最後に，式\eqref{eq:tworegion}より $\mathcal{E}_r$ 上では $p_{i,j}=p_r$ であるから，第2項の和を $r=1,2$ ごとにまとめると式\eqref{eq:S3}が得られる．
+
+第2項に現れる行列は，受信側ノード $i$ の対角ブロック $\bfR_i$ だけを含む．
+これは，$\hat{\bfL}(k)$ の各通信経路の寄与 $\bfS_{i,j}$ が，受信側ノード $i$ の行にだけ現れることによる．
+
+\section{重みに関して線形な表現の導出}
+\label{app:linear}
+
+\paragraph{$S_{3,1}$ について}
+式\eqref{eq:Rkron}と式\eqref{eq:mixedprod}を用いると，
+\begin{equation}
+\begin{split}
+\hat{\bfL}_P\bfR\hat{\bfL}_P
+&=\sum_{i=1}^N\beta_i^{-1}\hat{\bfL}_P\bigl(\bfe_i\bfe_i^\T\otimes\bar{\bfR}_i\bigr)\hat{\bfL}_P
+=\sum_{i=1}^N\beta_i^{-1}\Bigl[\bigl\{(\bfL_P\bfe_i\bfe_i^\T)\otimes\bar{\bfR}_i\bigr\}\hat{\bfL}_P\Bigr]\\
+&=\sum_{i=1}^N\beta_i^{-1}\Bigl[\Bigl\{\Bigl(\sum_{j\in\mathcal{N}_i}p_{i,j}(\bfe_i-\bfe_j)\Bigr)\bfe_i^\T\otimes\bar{\bfR}_i\Bigr\}\hat{\bfL}_P\Bigr]
+\end{split}
+\label{eq:LRL}
+\end{equation}
+となる．
+$\hat{\bfL}_P\bfGamma=\bfO$ より $\hat{\bfL}_P\bfxi(k)=\hat{\bfL}_P\hat{\bfT}\hat{\bfxi}(k)$ であるから，
+\begin{equation}
+S_{3,1}=\hat{\bfxi}(k)^\T\hat{\bfT}^\T\hat{\bfL}_P\bfR\hat{\bfL}_P\hat{\bfT}\hat{\bfxi}(k)
+=\hat{\bfxi}(k)^\T\Bigl(\sum_{i=1}^N\beta_i^{-1}\bfLambda_i\Bigr)\hat{\bfxi}(k)
+\end{equation}
+を得る．ここで $\bfLambda_i$ は式\eqref{eq:Lambda}で定義したものである．
+
+\paragraph{$S_{3,2}$ について}
+式\eqref{eq:orth2}より，$(\bfe_i-\bfe_j)(\bfe_i-\bfe_j)^\T\otimes\bfR_i$ は左右から $\bfGamma$ を掛けると零になるので，$\bfxi(k)=\hat{\bfT}\hat{\bfxi}(k)+\bfGamma\tilde{\bfxi}(k)$ のうち $\hat{\bfxi}(k)$ の成分だけが残る．
+さらに $\bfR_i=\beta_i^{-1}\bar{\bfR}_i$ とし，和を受信側ノード $i$ ごとにまとめ直すと，
+\begin{equation}
+\begin{split}
+S_{3,2}
+&=\sum_{r=1}^{2}(p_r-p_r^2)\sum_{(i,j)\in\mathcal{E}_r}\hat{\bfxi}(k)^\T\hat{\bfT}^\T\bigl\{(\bfe_i-\bfe_j)(\bfe_i-\bfe_j)^\T\otimes\bfR_i\bigr\}\hat{\bfT}\hat{\bfxi}(k)\\
+&=\sum_{i=1}^N\beta_i^{-1}\hat{\bfxi}(k)^\T\hat{\bfT}^\T\Bigl[\sum_{j\in\mathcal{N}_i}(p_{i,j}-p_{i,j}^2)\bigl\{(\bfe_i-\bfe_j)(\bfe_i-\bfe_j)^\T\otimes\bar{\bfR}_i\bigr\}\Bigr]\hat{\bfT}\hat{\bfxi}(k)\\
+&=\hat{\bfxi}(k)^\T\Bigl(\sum_{i=1}^N\beta_i^{-1}\tilde{\bfLambda}_i\Bigr)\hat{\bfxi}(k)
+\end{split}
+\end{equation}
+となる．ここで $\tilde{\bfLambda}_i$ は式\eqref{eq:Lambdatilde}で定義したものである．
+以上で式\eqref{eq:S31}，\eqref{eq:S32}が示された．

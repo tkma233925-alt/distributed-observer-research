@@ -1,0 +1,238 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{リアプノフ関数による安定性解析}
+\label{chap:analysis}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+本章では，第\ref{chap:problem}章の設定の下で，単独推定の場合と比べて確率的に収束が速くなるような協調ゲインの十分条件を導き，それをLMI最適化問題として定式化する．
+注意\ref{rem:direction}で述べたとおり，$p_{i,j}=p_{j,i}$ を仮定しているので，以下の解析は通信の向きによらず成り立つ．
+
+\section{リアプノフ関数の差分の期待値}
+
+$\bfxi(k)$ を固定し，式\eqref{eq:dV2}の各項の期待値を求める．
+第1項は確率変数を含まないので $-\bfxi(k)^\T\bfQ\bfxi(k)$ のままである．
+
+\paragraph{第2項}
+式\eqref{eq:ELk}より $\E[\bfL(k)]=\bfL_P$ は対称なので，$\E\bigl[-\He[\hat{\bfL}(k)]\bigr]=-2\hat{\bfL}_P$ である．
+したがって第2項の期待値は $\epsilon S_2$，
+\begin{equation}
+S_2=\bfxi(k)^\T\E\bigl[-\He[\hat{\bfL}(k)]\bigr]\bfxi(k)=-2\,\bfxi(k)^\T\hat{\bfL}_P\bfxi(k)
+\label{eq:S2}
+\end{equation}
+と書ける．$\hat{\bfL}_P\succeq\bfO$ なので $S_2\leq0$ である．
+また，$S_2$ は重み $\beta_i$ の選び方に依存しない．
+$\bfD_i$ に含まれる $\beta_i^{-1}$ と $\bfP$ に含まれる $\beta_i$ が打ち消し合うためである．
+
+\paragraph{第3項}
+第3項の期待値を $\epsilon^2S_3$ とおく．
+$\hat{\bfL}(k)$ が確率変数 $\delta_{i,j}(k)$ の線形結合であることと，式\eqref{eq:binary}および異なる通信経路の独立性を用いると（導出は付録\ref{app:S3}），
+\begin{equation}
+\begin{split}
+S_3&=\bfxi(k)^\T\E\bigl[\hat{\bfL}(k)^\T\bfR\hat{\bfL}(k)\bigr]\bfxi(k)\\
+&=\bfxi(k)^\T\hat{\bfL}_P\bfR\hat{\bfL}_P\bfxi(k)
++\sum_{r=1}^{2}(p_r-p_r^2)\sum_{(i,j)\in\mathcal{E}_r}\bfxi(k)^\T\bigl\{(\bfe_i-\bfe_j)(\bfe_i-\bfe_j)^\T\otimes\bfR_i\bigr\}\bfxi(k)
+\end{split}
+\label{eq:S3}
+\end{equation}
+を得る．
+右辺第1項は期待値 $\E[\hat{\bfL}(k)]=\hat{\bfL}_P$ どうしの積で表される平均の寄与である．
+第2項は，$\E[\delta_{i,j}^2]\neq\E[\delta_{i,j}]^2$ であることに由来する補正項であり，$\delta_{i,j}$ の分散 $\E[\delta_{i,j}^2]-\E[\delta_{i,j}]^2=p_{i,j}(1-p_{i,j})$ を係数にもつ．
+$\bfR\succ\bfO$ より $S_3\geq0$ である．
+
+以上より，
+\begin{equation}
+\E[\Delta V]=-\bfxi(k)^\T\bfQ\bfxi(k)+\epsilon S_2+\epsilon^2S_3
+\label{eq:EdV}
+\end{equation}
+である．
+通信による $\E[\Delta V]$ の変化分は $\epsilon S_2+\epsilon^2S_3$ であり，一次の項 $\epsilon S_2\leq0$ が協調による利得，二次の項 $\epsilon^2S_3\geq0$ がランダム通信による揺らぎの損失を表す．
+
+\section{次元削減}
+
+推定誤差 $\bfxi(k)$ のうち，ラプラシアン行列 $\hat{\bfL}_0$ の零空間に属する成分は，協調項の影響を受けず，収束性の評価に寄与しない．
+そこで，収束に本質的に関与する成分だけを取り出して評価する．
+
+第\ref{sec:nullspace}節の $\bfGamma_s$ を並べた行列を
+\begin{equation}
+\bfGamma\triangleq\begin{bmatrix}\bfGamma_1&\cdots&\bfGamma_M\end{bmatrix}\in\mathbb{R}^{nN\times Mn}
+\end{equation}
+とする．$\bfGamma$ の列は $\hat{\bfL}_0$ の零空間の正規直交基底である．
+これに列を補って直交行列
+\begin{equation}
+\bfT\triangleq\begin{bmatrix}\hat{\bfT}&\bfGamma\end{bmatrix},\qquad
+\bfT^\T\bfT=\bfT\bfT^\T=\bfI_{nN}
+\end{equation}
+を作る．$\hat{\bfT}$ はグラム・シュミットの直交化や特異値分解によって求められる．
+これを用いて誤差ベクトルを
+\begin{equation}
+\hat{\bfxi}(k)\triangleq\hat{\bfT}^\T\bfxi(k),\qquad
+\tilde{\bfxi}(k)\triangleq\bfGamma^\T\bfxi(k),\qquad
+\bfxi(k)=\hat{\bfT}\hat{\bfxi}(k)+\bfGamma\tilde{\bfxi}(k)
+\end{equation}
+と分解する．
+式\eqref{eq:orth1}より $\hat{\bfL}_P\bfGamma=\bfO$ なので，$\hat{\bfL}_P\bfxi(k)=\hat{\bfL}_P\hat{\bfT}\hat{\bfxi}(k)$ となり，
+\begin{equation}
+S_2=-2\,\hat{\bfxi}(k)^\T\hat{\bfT}^\T\hat{\bfL}_P\hat{\bfT}\hat{\bfxi}(k)
+\label{eq:S2reduced}
+\end{equation}
+を得る．
+同様に，式\eqref{eq:S3}の第2項も式\eqref{eq:orth2}より $\tilde{\bfxi}(k)$ に依存しないので，$S_3$ も $\hat{\bfxi}(k)$ だけで表せる．
+第\ref{sec:nullspace}節で示したとおり $\hat{\bfL}_P$ の零空間は $\bfGamma$ の列が張る空間に一致するので，$\hat{\bfT}^\T\hat{\bfL}_P\hat{\bfT}\succ\bfO$ である．
+
+\section{重みに関して線形な表現}
+
+$\bfR_i$ に含まれる重み $\beta_i^{-1}$ を陽に書くと，
+\begin{equation}
+\bfR_i=\beta_i^{-1}\bar{\bfR}_i,\qquad
+\bar{\bfR}_i=\bar{\bfA}_i^{-1}\bfP_i^{-1}\bar{\bfA}_i^{-\T}
+\end{equation}
+である．$\bfR$ はブロック対角行列なので
+\begin{equation}
+\bfR=\sum_{i=1}^N\beta_i^{-1}\bigl(\bfe_i\bfe_i^\T\otimes\bar{\bfR}_i\bigr)
+\label{eq:Rkron}
+\end{equation}
+と表せる．さらに，クロネッカー積の混合積の性質から
+\begin{equation}
+\hat{\bfL}_P\bigl(\bfe_i\bfe_i^\T\otimes\bar{\bfR}_i\bigr)=\bigl(\bfL_P\bfe_i\bfe_i^\T\bigr)\otimes\bar{\bfR}_i,\qquad
+\bfL_P\bfe_i=\sum_{j\in\mathcal{N}_i}p_{i,j}(\bfe_i-\bfe_j)
+\label{eq:mixedprod}
+\end{equation}
+が成り立つ．これらを用いると，$S_3=S_{3,1}+S_{3,2}$ と分けたときの各項は
+\begin{align}
+S_{3,1}&\triangleq\bfxi(k)^\T\hat{\bfL}_P\bfR\hat{\bfL}_P\bfxi(k)
+=\hat{\bfxi}(k)^\T\Bigl(\sum_{i=1}^N\beta_i^{-1}\bfLambda_i\Bigr)\hat{\bfxi}(k),
+\label{eq:S31}\\
+S_{3,2}&\triangleq\sum_{r=1}^{2}(p_r-p_r^2)\sum_{(i,j)\in\mathcal{E}_r}\bfxi(k)^\T\bigl\{(\bfe_i-\bfe_j)(\bfe_i-\bfe_j)^\T\otimes\bfR_i\bigr\}\bfxi(k)
+=\hat{\bfxi}(k)^\T\Bigl(\sum_{i=1}^N\beta_i^{-1}\tilde{\bfLambda}_i\Bigr)\hat{\bfxi}(k)
+\label{eq:S32}
+\end{align}
+と書ける．ここで，
+\begin{align}
+\bfLambda_i&\triangleq\hat{\bfT}^\T\Bigl[\Bigl\{\Bigl(\sum_{j\in\mathcal{N}_i}p_{i,j}(\bfe_i-\bfe_j)\Bigr)\bfe_i^\T\otimes\bar{\bfR}_i\Bigr\}\hat{\bfL}_P\Bigr]\hat{\bfT},
+\label{eq:Lambda}\\
+\tilde{\bfLambda}_i&\triangleq\hat{\bfT}^\T\Bigl[\sum_{j\in\mathcal{N}_i}(p_{i,j}-p_{i,j}^2)\bigl\{(\bfe_i-\bfe_j)(\bfe_i-\bfe_j)^\T\otimes\bar{\bfR}_i\bigr\}\Bigr]\hat{\bfT}
+\label{eq:Lambdatilde}
+\end{align}
+である．
+$\bfLambda_i$ は平均の寄与のうちノード $i$ のブロックに由来する部分であり，$\tilde{\bfLambda}_i$ はノード $i$ を受信側とする各通信経路の分散項を集約したもので，受信側の $\bar{\bfR}_i$ のみによって定まる．
+$\bfLambda_i^*\triangleq\bfLambda_i+\tilde{\bfLambda}_i$ とおくと，
+\begin{equation}
+S_3=\hat{\bfxi}(k)^\T\Bigl(\sum_{i=1}^N\beta_i^{-1}\bfLambda_i^*\Bigr)\hat{\bfxi}(k)
+\label{eq:S3final}
+\end{equation}
+となる．
+この定式化の要点は，$S_3$ が $\beta_i^{-1}$ に関して線形であることである．
+$\bfLambda_i^*$ は局所オブザーバ，ネットワーク構造，通信確率だけから事前に計算できる．
+
+\section{協調ゲインの選択}
+
+通信による変化分 $\epsilon S_2+\epsilon^2S_3$ は，$S_2\leq0$，$S_3\geq0$ であるから，$\epsilon$ を大きくしすぎると正になりうる．
+したがって $\epsilon$ を適切に選ぶことが重要である．
+ある $\sigma>0$ について
+\begin{equation}
+S_3\leq-\sigma S_2
+\label{eq:sigmacond}
+\end{equation}
+が成り立つとする．このとき
+\begin{equation}
+\epsilon S_2+\epsilon^2S_3\leq S_2(\epsilon-\sigma\epsilon^2)
+=S_2\left\{-\sigma\left(\epsilon-\frac{1}{2\sigma}\right)^2+\frac{1}{4\sigma}\right\}
+\end{equation}
+であり，$S_2\leq0$ なので右辺は $\epsilon=1/(2\sigma)$ で最小値 $S_2/(4\sigma)\leq0$ をとる．
+すなわち，$\epsilon=1/(2\sigma)$ と選べば，通信によって $\E[\Delta V]$ を少なくとも $|S_2|/(4\sigma)$ だけ通信がない場合より小さくできることが保証される．
+$S_2$ は $\beta_i$ に依存しないので，保証される減少量 $|S_2|/(4\sigma)$ は $\sigma$ だけで比較でき，$\sigma$ が小さいほど大きい．
+また，$\epsilon=1/(2\sigma)$ より，$\sigma$ が小さいほど大きな協調ゲインを使える．
+
+ここで注意すべき点が二つある．
+第一に，$\sigma$ は $\beta_i$ の関数である．論理の順序は，$\beta_i$ と $\bfP_i$ を固定し，すべての $\bfxi(k)$ について式\eqref{eq:sigmacond}を満たす $\sigma$ をとり，その $\sigma$ に対して $\epsilon$ を決める，というものである．
+第二に，ここで最小化しているのは $\epsilon S_2+\epsilon^2S_3$ そのものではなくその上界である．
+$\epsilon S_2+\epsilon^2S_3$ 自体を最小にする $\epsilon=-S_2/(2S_3)$ は $\bfxi(k)$ に依存するので，ゲインとしては使えない．
+
+\section{LMI最適化問題}
+
+式\eqref{eq:S2reduced}，\eqref{eq:S3final}より，式\eqref{eq:sigmacond}は
+\begin{equation}
+\hat{\bfxi}(k)^\T\Bigl[-2\sigma\hat{\bfT}^\T\hat{\bfL}_P\hat{\bfT}+\sum_{i=1}^N\beta_i^{-1}\bfLambda_i^*\Bigr]\hat{\bfxi}(k)\leq0
+\end{equation}
+と書ける．これがすべての $\hat{\bfxi}(k)$ について成り立つための必要十分条件は
+\begin{equation}
+-2\sigma\hat{\bfT}^\T\hat{\bfL}_P\hat{\bfT}+\sum_{i=1}^N\beta_i^{-1}\bfLambda_i^*\preceq\bfO
+\label{eq:LMI}
+\end{equation}
+である．
+二次形式の意味で $\bfLambda_i^*$ は対称部分だけが効くので，ここでは $\bfLambda_i^*$ をその対称部分 $(\bfLambda_i^*+\bfLambda_i^{*\T})/2$ に置き換えて考える．
+式\eqref{eq:LMI}は $\sigma,\beta_1^{-1},\dots,\beta_N^{-1}$ に関する線形行列不等式（LMI）である．
+よって，解くべき最適化問題は次のようになる．
+\begin{equation}
+\begin{aligned}
+&\text{Find}&&\sigma,\ \beta_1^{-1},\dots,\beta_N^{-1}\\
+&\text{that minimize}&&\sigma\\
+&\text{subject to}&&-2\sigma\hat{\bfT}^\T\hat{\bfL}_P\hat{\bfT}+\sum_{i=1}^N\beta_i^{-1}\bfLambda_i^*\preceq\bfO,\\
+&&&\sum_{i=1}^N\beta_i^{-1}=N,\\
+&&&\beta_i^{-1}\geq c,\quad i=1,\dots,N,\qquad \sigma>0
+\end{aligned}
+\label{eq:LMIproblem}
+\end{equation}
+ここで $c$ は，$\beta_i$ が極端に大きくなる（そのノードのゲイン係数が極端に小さくなる）ことを防ぐために導入する正の定数であり，適切な小さい値に設定する．
+得られた $\beta_i^{-1}$ と $\epsilon=1/(2\sigma)$ を用いて，協調ゲインを
+\begin{equation}
+\epsilon\bfD_i=\frac{\epsilon}{\beta_i}\bfP_i^{-1}\bar{\bfA}_i^{-\T}
+\label{eq:gaindesign}
+\end{equation}
+と決める．
+最適化問題\eqref{eq:LMIproblem}は凸であり，既存のソルバで効率よく解くことができる．
+
+重みを $\beta_i\equiv1$ に固定して $\sigma$ だけを最小化すると，全ノードに共通のゲイン係数 $\epsilon$ を用いる場合の最良の $\sigma$ が得られる．
+最適化問題\eqref{eq:LMIproblem}はこれを特別な場合として含むので，重みを最適化して得られる $\sigma$ は重みなしの場合の $\sigma$ 以下になる（$c\leq1$ のとき）．
+
+\section{主結果}
+
+以上をまとめると，次の定理を得る．
+
+\begin{thm}
+\label{thm:main}
+$\beta_i^{-1}$（$i=1,\dots,N$）と $\sigma$ を最適化問題\eqref{eq:LMIproblem}の解とし，協調ゲインを $\epsilon=1/(2\sigma)$ として式\eqref{eq:gaindesign}で定める．
+このとき，任意の $\bfxi(k)$ に対して，$\E[\Delta V]$ の値は通信がない場合（$\bfD_i=\bfO$）の値以下となる．
+さらに，推定誤差系\eqref{eq:errordynamics}（ノイズなし）の原点は確率的に大域的漸近安定である．
+\end{thm}
+
+\begin{proof}
+提案するゲインを用いた場合と $\bfD_i=\bfO$ の場合の $\E[\Delta V]$ の差は $\epsilon S_2+\epsilon^2S_3$ である．
+式\eqref{eq:LMI}より式\eqref{eq:sigmacond}が成り立ち，$\epsilon=1/(2\sigma)$ であるから，
+\begin{equation*}
+\epsilon S_2+\epsilon^2S_3\leq\frac{S_2}{4\sigma}\leq0
+\end{equation*}
+となり，定理の前半が示される．
+したがって
+\begin{equation*}
+\E[\Delta V]\leq-\bfxi(k)^\T\bfQ\bfxi(k)+\frac{S_2}{4\sigma}\leq-\bfxi(k)^\T\bfQ\bfxi(k)
+\end{equation*}
+であり，$\bfQ\succ\bfO$ より $\E[\Delta V]$ は $\bfxi(k)$ について負定である．
+よって文献\cite{Yamashita}の結果により，推定誤差系\eqref{eq:errordynamics}の原点は確率的に大域的漸近安定である．
+\end{proof}
+
+\begin{rem}
+$\epsilon=0$ の場合も $\E[\Delta V]=-\bfxi(k)^\T\bfQ\bfxi(k)$ であるから，推定誤差系の安定性そのものは局所オブザーバによって保証されている．
+定理\ref{thm:main}の要点は，協調項がこの安定性を損なわず，リアプノフ関数の減少量を $|S_2|/(4\sigma)$ だけ上乗せできることにある．
+なお，$\bfxi(k)$ が合意方向（$\bfGamma$ の列が張る空間）にある場合は $S_2=0$ となり，協調項による上乗せはない．
+\end{rem}
+
+\begin{rem}
+重み $\beta_i$ を変えるとリアプノフ関数 $V$ 自体が変わる．
+したがって，重みの異なる設計の間で $\sigma$ の大小を比べることは，異なる $V$ についての減少量の保証を比べることになる．
+このため，重み付きの設計で $\sigma$ が小さくなることは，そのまま推定誤差の収束が速くなることを意味するわけではない．
+推定精度の改善は，第\ref{chap:simulation}章の数値例で直接確かめる．
+\end{rem}
+
+\section{提案手法の解釈}
+
+最適化問題\eqref{eq:LMIproblem}を解くと，ゲイン係数 $\epsilon\beta_i^{-1}$ はノードごとに異なる値になる．
+次数の高いノードでは，$\bfLambda_i^*$ に多くの通信経路の寄与が加わるので，$\beta_i^{-1}$ を大きくすると式\eqref{eq:LMI}の左辺が大きく増える．
+逆に，次数の低いノードでは $\beta_i^{-1}$ を大きくしても左辺の増加は小さい．
+そのため最適解では，次数の高いノードの $\beta_i^{-1}$ が小さく，次数の低いノードの $\beta_i^{-1}$ が大きくなる傾向がある．
+こうして，次数の高いノードのゲイン係数を抑えつつ，それ以外のノードのゲイン係数を引き上げることで，共通のゲイン係数に課されていた制約が緩和され，$\sigma$ が小さくなる．
+
+また，通信確率は $\bfLambda_i^*$ に二通りで現れる．
+平均の寄与 $\bfLambda_i$ には $p_{i,j}$ が，分散の寄与 $\tilde{\bfLambda}_i$ には $p_{i,j}-p_{i,j}^2$ が係数として掛かる．
+さらに，式\eqref{eq:LMI}の第1項の $\hat{\bfL}_P$ にも $p_{i,j}$ が現れる．
+このため，通信確率がゲイン係数に与える影響は次数ほど単純ではないが，第\ref{chap:simulation}章の例2では，同じ次数であれば通信確率の低い経路を多くもつノードほど大きなゲイン係数が割り当てられることを確認する．
+これは，通信の成功頻度が低いノードほど，1回の通信あたりの修正量を大きくすることに相当する．

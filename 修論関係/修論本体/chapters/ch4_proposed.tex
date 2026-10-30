@@ -1,0 +1,274 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{提案する分散オブザーバ}
+\label{chap:proposed}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{分散オブザーバの構造}
+
+提案する分散オブザーバは，$i$ 番目のノード（$i=1,\dots,N$）について次のように表される．
+\begin{equation}
+\begin{split}
+\hat{\bfx}_i(k+1)=\ &\bfA\hat{\bfx}_i(k)+\bfB\bfu(k)+\bfK_i\bigl(\bfy_i(k)-\bfC_i\hat{\bfx}_i(k)\bigr)\\
+&+\epsilon\sum_{j\in\mathcal{N}_i}\delta_{i,j}(k)\bfD_i\bigl(\hat{\bfx}_j(k)-\hat{\bfx}_i(k)\bigr)
+\end{split}
+\label{eq:observer}
+\end{equation}
+ここで，$\hat{\bfx}_i(k)\in\mathbb{R}^n$ は $i$ 番目のノードが保持する状態推定値，$\bfK_i$ は適切なサイズの局所オブザーバゲイン行列である．
+右辺の最後の項が隣接ノードとの協調項であり，$\bfD_i$ は適切なサイズの行列，$\epsilon$ は非負のスカラーゲイン係数である．
+協調項は，時刻 $k$ に実際に通信が成功した経路（$\delta_{i,j}(k)=1$）についてのみ和をとる．
+
+制御入力の値は，制御バスを介してすべての観測ノードで共有されているものとする．
+旧式のフィールドバスのような制御バスは通信帯域が小さく，すべてのノードの観測値を扱えないことがある．
+一方，センサネットワークはピアツーピア通信に基づいており帯域が広い．
+そこで本論文では，観測用のバスだけが分離されている状況を想定する．
+この問題については文献\cite{ref9}で議論されている．
+
+\section{推定誤差のダイナミクスと局所オブザーバゲイン}
+
+推定誤差を
+\begin{equation}
+\bfxi_i(k)=\hat{\bfx}_i(k)-\bfx(k),\quad i=1,\dots,N
+\end{equation}
+と定義すると，ノード $i$ の推定誤差のダイナミクスは
+\begin{equation}
+\begin{split}
+\bfxi_i(k+1)=\ &(\bfA-\bfK_i\bfC_i)\bfxi_i(k)-\bfv(k)+\bfK_i\bfw_i(k)\\
+&-\epsilon\sum_{j\in\mathcal{N}_i}\delta_{i,j}(k)\bfD_i\bigl(\bfxi_i(k)-\bfxi_j(k)\bigr)
+\end{split}
+\label{eq:errordynamics}
+\end{equation}
+となる．
+単独推定（$\epsilon=0$）の場合，ノイズが無視できれば，推定誤差のダイナミクスの安定性は行列 $\bfA-\bfK_i\bfC_i$ の固有値で決まる．
+$(\bfA,\bfC_i)$ の可検出性を仮定しているので，$\bar{\bfA}_i=\bfA-\bfK_i\bfC_i$ が安定行列となる $\bfK_i$ が常に存在する．
+本論文では，通信がある場合にも，$\rho(\bar{\bfA}_i)<1$ を満たす $\bfK_i$ を用いる．ここで $\rho(\cdot)$ はスペクトル半径である．
+
+ノイズが $\bfv\sim\Normal(\bfzero,\bfW_x)$，$\bfw_i\sim\Normal(\bfzero,\bfW_{y,i})$ に従って生じる場合，カルマンゲインに基づく典型的な局所オブザーバゲインは
+\begin{equation}
+\begin{split}
+&\bfK_i=\bfA\bfK_{i,0}\\
+&\bfK_{i,0}=\bfP_i\bfC_i^\T(\bfC_i\bfP_i\bfC_i^\T+\bfW_{y,i})^{-1}\\
+&\bfP_i=\bfA\bfP_i\bfA^\T+\bfW_x-\bfA\bfP_i\bfC_i^\T(\bfC_i\bfP_i\bfC_i^\T+\bfW_{y,i})^{-1}\bfC_i\bfP_i\bfA^\T\succ\bfO
+\end{split}
+\label{eq:Kalmangain}
+\end{equation}
+で与えられる．
+局所オブザーバゲインとしてカルマンゲイン\eqref{eq:Kalmangain}を用いる場合，別の推定値として
+\begin{equation}
+\tilde{\bfx}_i(k)=\hat{\bfx}_i(k)+\bfK_{i,0}\bigl(\bfy_i(k)-\bfC_i\hat{\bfx}_i(k)\bigr)
+\end{equation}
+を採用することもできる．
+これは現在の計測値で補正した推定値であり，$\hat{\bfx}_i(k)$ は予測推定値である．
+時刻 $k$ に最終的に得る推定値は $\tilde{\bfx}_i(k)$ であるが，各ノードが送信する推定値は $\hat{\bfx}_i(k)$ である．
+推定誤差 $\bfxi_i(k)$ は予測推定値 $\hat{\bfx}_i(k)$ に基づいて定義されているので，分散オブザーバの安定性と収束性を調べるうえで $\tilde{\bfx}_i(k)$ を考える必要はない．
+また，$\bfK_i$ は $\bar{\bfA}_i$ が零固有値をもたないように選ばれていると仮定する．
+
+以下では簡単のため，システムノイズと測定ノイズを $\bfv(k)=\bfzero$，$\bfw_i(k)=\bfzero$ として無視する．
+ただし，局所オブザーバゲインはノイズを考慮して設計されていることを前提とする．
+カルマンゲインを用いない場合でも，$\bar{\bfA}_i$ は安定なので，任意の正定値行列 $\bfQ_i$ に対してリアプノフ方程式
+\begin{equation}
+\bar{\bfA}_i^\T\bfP_i\bar{\bfA}_i-\bfP_i=-\bfQ_i
+\label{eq:localLyap}
+\end{equation}
+の正定値解 $\bfP_i\in\mathbb{R}^{n\times n}$ が存在する．
+カルマンゲインを用いる場合は，$\bfP_i$ も式\eqref{eq:Kalmangain}から得られ，対応する $\bfQ_i$ は $-(\bar{\bfA}_i^\T\bfP_i\bar{\bfA}_i-\bfP_i)$ で与えられる．
+% TODO: カルマンゲインのリッカチ解 P_i が Ā_i^T P_i Ā_i - P_i ≺ O を満たすか（転置の向き）を数値で確認する
+
+\section{ノードごとの協調ゲインと重み付きリアプノフ関数}
+
+第\ref{sec:conservatism}節で述べたように，離散時間系の枠組みでは，次数の高いノードの協調ゲインを大きく設定することはできない．
+式\eqref{eq:errordynamics}の右辺で $\bfxi_i(k)$ に掛かる係数が大きすぎると，ノード単体の安定性が損なわれるからである．
+そこで本研究では，ノードごとに適切な協調ゲインを設定する方法を提案する．
+
+あるエッジの上りと下りに異なるゲインを与えると，従来の意味でのコンセンサスからは外れてしまい，コンセンサスのもつ素直な性質を活かせないように一見思える．
+そこで本研究では，各ノードの協調ゲインの重みに反比例する重みを，そのノードの推定誤差系のリアプノフ関数に与える．
+これにより，リアプノフ関数の見地でコンセンサスの枠組みを保つ．
+
+重み係数 $\beta_i$ は
+\begin{equation}
+\sum_{i=1}^N\beta_i^{-1}=N,\quad \beta_i^{-1}>0
+\label{eq:harmonic}
+\end{equation}
+を満たすものとし，通信がない場合の推定誤差のダイナミクスのリアプノフ関数を
+\begin{equation}
+V(\bfxi(k))=\bfxi(k)^\T\bfP\bfxi(k)
+\end{equation}
+とおく．ただし，
+\begin{equation}
+\bfxi(k)=\bigl(\bfxi_1^\T(k),\dots,\bfxi_N^\T(k)\bigr)^\T,\qquad
+\bfP=\diag(\beta_1\bfP_1,\dots,\beta_N\bfP_N)
+\label{eq:weightedP}
+\end{equation}
+である．
+重み付けの目的は，全体としてリアプノフ関数の正定性を保ちながら，各ノード $i$ の推定誤差の寄与を調整することである．
+式\eqref{eq:harmonic}のような調和平均型の制約を課すのは，$\beta_i>1/N$ が自然に課され，$\bfP$ のブロック対角要素のうち極端に軽視されるものが現れることを防ぐためである．
+ただし，$\beta_i$ が無限大になることを避けるためには，別に制約を設ける必要がある（第\ref{chap:analysis}章の定数 $c$）．
+重み $\beta_i$ は，$\bfP_i$ の値とネットワーク構造に基づいて第\ref{chap:analysis}章で決定する．
+
+通信がない場合（$\epsilon=0$），式\eqref{eq:localLyap}より
+\begin{equation}
+V(\bfxi(k+1))-V(\bfxi(k))=-\bfxi(k)^\T\bfQ\bfxi(k),\qquad
+\bfQ=\diag(\beta_1\bfQ_1,\dots,\beta_N\bfQ_N)
+\end{equation}
+が成り立つ．
+
+\section{推定誤差系のまとめた表現}
+
+推定誤差のダイナミクス\eqref{eq:errordynamics}（ノイズなし）を
+\begin{equation}
+\bfxi(k+1)=\bigl(\bar{\bfA}-\epsilon\bfD\hat{\bfL}(k)\bigr)\bfxi(k)
+\label{eq:compact}
+\end{equation}
+とまとめて書く．ここで，
+\begin{equation}
+\bar{\bfA}=\diag(\bar{\bfA}_1,\dots,\bar{\bfA}_N),\quad
+\bfD=\diag(\bfD_1,\dots,\bfD_N),\quad
+\hat{\bfL}(k)=\bfL(k)\otimes\bfI_n
+\end{equation}
+である．$\bfD_1,\dots,\bfD_N$ は後で決める．
+$\bfL(k)$ は，時刻 $k$ に通信が成功した経路からなる $G$ の部分グラフのラプラシアン行列であり，
+\begin{equation}
+\bfL(k)=\sum_{(i,j)\in\mathcal{E}}\delta_{i,j}(k)\,\bfe_i(\bfe_i-\bfe_j)^\T
+\label{eq:sublaplacian}
+\end{equation}
+で計算される．
+$\bfL(k)$ の第 $i$ 行には，ノード $i$ が受信側となる通信経路だけが現れる．
+上りと下りの通信が常に同時に成功する場合（$\delta_{i,j}(k)=\delta_{j,i}(k)$）には，式\eqref{eq:sublaplacian}は
+\begin{equation}
+\bfL(k)=\sum_{(i,j)\in\mathcal{E},\,i<j}\delta_{i,j}(k)(\bfe_i-\bfe_j)(\bfe_i-\bfe_j)^\T
+\label{eq:sublaplacian_sym}
+\end{equation}
+となるが，一般には $\bfL(k)$ は対称とは限らない．
+ただし，$p_{i,j}=p_{j,i}$ を仮定しているので，その期待値
+\begin{equation}
+\E[\bfL(k)]=\sum_{(i,j)\in\mathcal{E}}p_{i,j}\,\bfe_i(\bfe_i-\bfe_j)^\T=\bfL_P
+\label{eq:ELk}
+\end{equation}
+は対称行列となる．
+
+\begin{rem}
+\label{rem:direction}
+本論文では $p_{i,j}=p_{j,i}$ を仮定しているため，式\eqref{eq:sublaplacian}と式\eqref{eq:sublaplacian_sym}のいずれを出発点としても，第\ref{chap:analysis}章で得られるリアプノフ関数の差分の期待値の評価式は同じ形に帰着する．
+これは，評価式の一次の項が $\E[\bfL(k)]$ のみに依存し，これが $p_{i,j}=p_{j,i}$ の下で対称になること，および二次の項に現れる分散成分の核が，いずれの場合も受信ノード $i$ に対応する重みを伴う $(\bfe_i-\bfe_j)(\bfe_i-\bfe_j)^\T$ の形に整理されることによる．
+したがって以降では，通信の向きを区別せず，式\eqref{eq:sublaplacian}を用いて統一的に議論を進める．
+\end{rem}
+
+グラフ $G$ 全体のラプラシアン行列は
+\begin{equation}
+\bfL_0=\sum_{(i,j)\in\mathcal{E},\,i<j}(\bfe_i-\bfe_j)(\bfe_i-\bfe_j)^\T,\qquad
+\hat{\bfL}_0=\bfL_0\otimes\bfI_n
+\end{equation}
+である．$\bfL_0=\bfL_{01}+\bfL_{02}$ が成り立つ．
+
+\section{連結成分とラプラシアン行列の零空間}
+\label{sec:nullspace}
+
+グラフ $G$ は，いくつかの連結成分 $G_s$（$s=1,\dots,M$）に分解できる．ただし孤立ノードはないものとする．
+$G$ が連結ならば $M=1$ である．
+ノード集合も連結成分ごとに $\mathcal{V}=\mathcal{V}_1\cup\cdots\cup\mathcal{V}_M$（互いに素）と分解できる．
+この分解を用いて，ベクトル
+\begin{equation}
+\bfgamma_s=(\gamma_{s,1},\dots,\gamma_{s,N})^\T,\qquad
+\gamma_{s,j}=
+\begin{cases}
+1 & (j\in\mathcal{V}_s)\\
+0 & (j\notin\mathcal{V}_s)
+\end{cases}
+\end{equation}
+を定義する．
+エッジ $(i,j)\in\mathcal{E}$ の両端は同じ連結成分に属するので，
+\begin{equation}
+\bfgamma_s^\T(\bfe_i-\bfe_j)=0,\qquad (i,j)\in\mathcal{E},\ s=1,\dots,M
+\label{eq:gammaorth}
+\end{equation}
+が成り立つ．したがって $\bfL(k)\bfgamma_s=\bfzero$，$\bfL_0\bfgamma_s=\bfzero$ である．
+
+列が正規直交となる行列
+\begin{equation}
+\bfGamma_s\triangleq\frac{1}{\lVert\bfgamma_s\rVert}\bfgamma_s\otimes\bfI_n,\qquad s=1,\dots,M
+\end{equation}
+を導入すると，式\eqref{eq:gammaorth}とクロネッカー積の混合積の性質から，任意の $n\times n$ 行列 $\bfH$ に対して
+\begin{equation}
+\bfGamma_s^\T\bigl\{(\bfe_i-\bfe_j)(\bfe_i-\bfe_j)^\T\otimes\bfH\bigr\}
+=\frac{1}{\lVert\bfgamma_s\rVert}\bigl\{\bfgamma_s^\T(\bfe_i-\bfe_j)\bigr\}(\bfe_i-\bfe_j)^\T\otimes\bfH
+=\bfO,\qquad (i,j)\in\mathcal{E}
+\label{eq:orth2}
+\end{equation}
+が成り立つ．
+$\hat{\bfL}_0$，$\hat{\bfL}_{01}$，$\hat{\bfL}_{02}$ はいずれも $\bfH=\bfI_n$ とした括弧内の行列の和であるから（$\mathcal{E}_r\subseteq\mathcal{E}$），
+\begin{equation}
+\bfGamma_s^\T\hat{\bfL}_0=\bfO,\qquad
+\bfGamma_s^\T\hat{\bfL}_{0r}=\bfO\ (r=1,2),\qquad
+\bfGamma_s^\T\hat{\bfL}_P=\bfO
+\label{eq:orth1}
+\end{equation}
+となる．これらの行列は対称なので，右から $\bfGamma_s$ を掛けても零行列になる．
+
+$\hat{\bfL}_0$ は対称な半正定値行列であり，その零空間は $\bfGamma_1,\dots,\bfGamma_M$ の列が張る $Mn$ 次元の部分空間である．
+さらに $p_1,p_2>0$ であるから，$\hat{\bfL}_P$ の零空間は $\hat{\bfL}_0$ の零空間と一致する．
+実際，$\bfz^\T\hat{\bfL}_P\bfz=p_1\bfz^\T\hat{\bfL}_{01}\bfz+p_2\bfz^\T\hat{\bfL}_{02}\bfz$ の各項は非負なので，これが0となるのは $\bfz^\T\hat{\bfL}_{01}\bfz=\bfz^\T\hat{\bfL}_{02}\bfz=0$，すなわち $\bfz^\T\hat{\bfL}_0\bfz=0$ のときに限られる．
+この事実は，第\ref{chap:analysis}章で推定誤差を零空間の成分と残りの成分に分けて評価する際に，零空間の成分以外の情報を落とさないことを保証する．
+
+\section{リアプノフ関数の差分と協調項の行列の選択}
+
+式\eqref{eq:compact}より，リアプノフ関数の差分は
+\begin{equation}
+\begin{split}
+\Delta V&=V(\bfxi(k+1))-V(\bfxi(k))
+=\bfxi(k)^\T\bigl[(\bar{\bfA}-\epsilon\bfD\hat{\bfL}(k))^\T\bfP(\bar{\bfA}-\epsilon\bfD\hat{\bfL}(k))-\bfP\bigr]\bfxi(k)\\
+&=\bfxi(k)^\T\bigl\{-\bfQ-\epsilon\He[\hat{\bfL}(k)^\T\bfD^\T\bfP\bar{\bfA}]+\epsilon^2\hat{\bfL}(k)^\T\bfD^\T\bfP\bfD\hat{\bfL}(k)\bigr\}\bfxi(k)
+\end{split}
+\label{eq:dV}
+\end{equation}
+で与えられる．ここで $\He[\bfS]=\bfS+\bfS^\T$ である．
+式\eqref{eq:dV}の第1項 $-\bfxi(k)^\T\bfQ\bfxi(k)$ は通信がない場合の $\Delta V$ を表し，第3項は非負である．
+したがって，通信によって $\Delta V$ を小さくするためには，第2項の期待値が非正でなければならない．
+すなわち $\E\bigl[\He[\hat{\bfL}(k)^\T\bfD^\T\bfP\bar{\bfA}]\bigr]\succeq\bfO$ が必要である．
+$\epsilon\geq0$ かつ $\E[\delta_{i,j}]=\E[\delta_{j,i}]$ の仮定の下では，$\bfD^\T\bfP\bar{\bfA}=\bfI$ となるように
+\begin{equation}
+\bfD_i=\frac{1}{\beta_i}\bfP_i^{-1}\bar{\bfA}_i^{-\T}
+\label{eq:Di}
+\end{equation}
+と選ぶことができる．このとき $\bfD=\bfP^{-1}\bar{\bfA}^{-\T}$ である．
+これは，通常のカルマンコンセンサスフィルタ\cite{ref1}と同じ選び方に重みを加味したものであり，第2項の期待値は $-2\epsilon\,\bfxi(k)^\T\hat{\bfL}_P\bfxi(k)\leq0$ となる．
+
+本研究の目標は適切な $\beta_i^{-1}$ と $\epsilon$ を求める方法を導くことである．
+しかし，式\eqref{eq:observer}の協調ゲインには $\epsilon$ が掛かっているので，$\beta_i^{-1}$ と $\epsilon$ の間には冗長性がある．
+そこで，制約\eqref{eq:harmonic}を課して冗長性を取り除く．
+
+式\eqref{eq:Di}を用いると，式\eqref{eq:dV}の $\Delta V$ は
+\begin{equation}
+\Delta V=\bfxi(k)^\T\bigl\{-\bfQ-\epsilon\He[\hat{\bfL}(k)]+\epsilon^2\hat{\bfL}(k)^\T\bfR\hat{\bfL}(k)\bigr\}\bfxi(k)
+\label{eq:dV2}
+\end{equation}
+となる．ただし
+\begin{equation}
+\bfR=\diag(\bfR_1,\dots,\bfR_N)=\bar{\bfA}^{-1}\bfP^{-1}\bar{\bfA}^{-\T}
+\end{equation}
+である．
+ノード $i$ の協調ゲインは $\epsilon\bfD_i=\epsilon\beta_i^{-1}\bfP_i^{-1}\bar{\bfA}_i^{-\T}$ であり，行列部分 $\bfP_i^{-1}\bar{\bfA}_i^{-\T}$ は局所オブザーバだけで決まる．
+そこで，スカラー $\epsilon\beta_i^{-1}$ を\textbf{ノード $i$ のゲイン係数}と呼ぶ．
+全ノードの重みを等しく $\beta_i\equiv1$ とした場合（重みなし），全ノードのゲイン係数は $\epsilon$ に等しい．
+
+\section{確率的な安定性}
+
+第\ref{chap:analysis}章では，$\bfxi(k)$ を与えたときの式\eqref{eq:dV2}の $\Delta V$ の期待値 $\E[\Delta V]$ を評価する．
+$\E[\Delta V]$ が $\bfxi(k)$ について負定であれば，推定誤差系は確率的に大域的漸近安定である\cite{Yamashita}．
+ここで，確率的な安定性を次のように定義する．
+
+\begin{defi}
+推定誤差系の原点 $\bfxi=\bfzero$ が\textbf{確率的に安定}であるとは，任意の $\epsilon_0>0$ に対して
+\begin{equation}
+\lim_{\bfxi(0)\to\bfzero}\Prob\Bigl(\sup_{k\geq0}\lVert\bfxi(k)\rVert>\epsilon_0\Bigr)=0
+\end{equation}
+が成り立つことをいう．
+\end{defi}
+
+\begin{defi}
+推定誤差系の原点 $\bfxi=\bfzero$ が\textbf{確率的に大域的漸近安定}であるとは，原点が確率的に安定であり，かつ任意の初期状態 $\bfxi(0)$ に対して
+\begin{equation}
+\Prob\Bigl(\lim_{k\to\infty}\lVert\bfxi(k)\rVert=0\Bigr)=1
+\end{equation}
+が成り立つことをいう．
+\end{defi}
+
+本研究では，推定誤差系が確率的に大域的漸近安定となり，さらに通信がない場合よりも $\E[\Delta V]$ が小さくなる協調ゲインを求めることを目指す．

@@ -1,0 +1,112 @@
+%! TEX program = XeLaTeX
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% 修士論文 本体
+%   処理系 : XeLaTeX + bxjsbook（Overleaf でもそのまま使える組み合わせ）
+%   体裁   : ssithesis.sty（北海道大学 大学院情報科学院 システム情報科学コース）
+%   数式   : unicode-math（\symbfit などの \sym*** 系を使う）
+%   ※ 「TODO」と書いた箇所は提出前に必ず埋めること
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass[xelatex,a4paper,11pt,ja=standard,jafont=haranoaji]{bxjsbook}
+\def\logofilename{HuLogo-6.pdf}%
+\usepackage{fontspec}
+% 提出版では colorlinks を外す（目次・参照が青くならないようにする）
+\usepackage[colorlinks,nolmodern,nofontspec,noamssymb,hulogo]{ssithesis}
+\usepackage[math-style=TeX,bold-style=TeX]{unicode-math}
+\setmainfont[Ligatures=TeX]{TeX Gyre Termes}
+\setsansfont[Ligatures=TeX]{TeX Gyre Heros}
+\setmonofont{TeX Gyre Cursor}
+\setmathfont{texgyretermes-math.otf}
+% カリグラフ体（\mathcal）は XITS Math の異体字を使う。無い環境では STIX Math で代用
+\IfFontExistsTF{XITS Math}{%
+  \setmathfont{XITS Math}[range={cal,bfcal},StylisticSet=1]%
+}{%
+  \setmathfont{STIX Math}[range={cal,bfcal},StylisticSet=1]%
+}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{booktabs}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% 記号の定義
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\input{macros}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% 全体設定
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\setcounter{tocdepth}{2}% 目次は subsection まで
+% 見返しの定型文の句点を本文（，．）に合わせる。\thesistype より前に置く
+\makeatletter
+\def\my@touten{．}
+\makeatother
+\thesistype{\mastersthesis}
+
+\title{重み付きリアプノフ関数を用いたランダム通信\\センサネットワーク上の分散オブザーバ設計}
+\def\titleshort{ランダム通信センサネットワーク上の分散オブザーバ設計}
+\etitle{Distributed Observer Design on Sensor Networks with Random Communication Using a Weighted Lyapunov Function}
+\author{今村 耕太}
+\eauthor{Kota Imamura}
+
+\jabstract{%
+本論文では，ノード間の通信がランダムに断続するセンサネットワーク上での分散オブザーバの設計問題を扱う．
+各センサノードは自身の局所観測と，隣接ノードから受信した推定値とを用いて対象システムの状態を推定する．
+カルマンコンセンサスフィルタの枠組みに基づく先行研究では，全ノードに共通の協調ゲイン係数を用い，さらにある行列の大きさをスカラー値で評価して協調ゲインの条件を導いていたため，得られる結果は保守的であった．
+\par
+本論文では，リアプノフ関数を各ノードの推定誤差系のリアプノフ関数の重み付き和として構成し，その重みの逆数に比例する協調ゲインを各ノードに割り当てる設計法を提案する．
+ネットワークのエッジが通信確率の異なる二つのグループに分かれる状況を考え，推定誤差の収束性を通信のない場合より改善する協調ゲインの条件を，重みの逆数と一つのスカラー変数に関する線形行列不等式（LMI）として導出した．
+このLMIを解くことで，次数の高いノードのゲインを抑えつつ，次数の低いノードや通信品質の低いノードのゲインを引き上げることができる．
+\par
+スケールフリーネットワークと，ノード間距離に応じて通信確率が変わる無線センサネットワークを模擬した例による数値シミュレーションを行い，提案手法が共通のゲイン係数を用いる従来法に比べて推定精度を改善し，特に低次数ノードや周辺部のノードで改善が大きいことを確認した．
+}
+\eabstract{%
+This thesis addresses the design of distributed observers on sensor networks in which inter-node communication is randomly intermittent.
+Each sensor node estimates the state of the target system by using its own local measurement together with the estimates received from its neighboring nodes.
+In a previous study based on the Kalman-consensus filter framework, a gain coefficient common to all nodes was used and the magnitude of a certain matrix was evaluated by a scalar bound, so that the obtained result was conservative.
+\par
+In this thesis, we construct the Lyapunov function as a weighted sum of the Lyapunov functions of the estimation error dynamics of the individual nodes, and assign to each node a cooperative gain proportional to the reciprocal of its weight.
+Considering the case where the edges of the network are categorized into two groups with different communication probabilities, we derive a condition on the cooperative gains that improves the convergence of the estimation error compared with the case without communication, in the form of a linear matrix inequality (LMI) in the reciprocals of the weights and a scalar variable.
+By solving the LMI, the gains of high-degree nodes are kept low while those of low-degree nodes and nodes with poor communication quality are increased.
+\par
+Numerical simulations on a scale-free network and on a network emulating a wireless sensor network, in which the communication probability depends on the distance between nodes, show that the proposed method improves the estimation accuracy compared with the conventional method with a common gain coefficient, and that the improvement is particularly large for low-degree and peripheral nodes.
+}
+\jkeyword{分散オブザーバ，センサネットワーク，ランダム通信，線形行列不等式，リアプノフ関数}
+\ekeyword{distributed observer, sensor network, random communication, linear matrix inequality, Lyapunov function}
+
+\studentno{0000000}% TODO: 学生番号（表紙右上の SSI-MT〇〇〇〇〇〇〇 になる）
+\committeemember{山下 裕 教授}{1}% TODO: 主査・副査の氏名と肩書きを確認
+\committeemember{小林 〇〇 教授}{2}% TODO
+\committeemember{〇〇 〇〇 教授}{}% TODO
+\writtenyear{2027}% TODO: 最終提出日
+\writtenmonth{2}
+\writtenday{1}
+%\thesiscopyright{Copyright © 2027 by Kota Imamura. All rights reserved.}% 著作権表示が必要なら生かす
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+\frontmatter
+\maketitle
+\tableofcontents
+\listoffigures
+\listoftables
+\mainmatter
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\input{chapters/ch1_introduction}
+\input{chapters/ch2_problem}
+\input{chapters/ch3_conventional}
+\input{chapters/ch4_proposed}
+\input{chapters/ch5_analysis}
+\input{chapters/ch6_simulation}
+\input{chapters/ch7_conclusion}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\acknowledgements
+\input{chapters/acknowledgements}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% 著者業績 → 参考文献（著者業績を先に書く）
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\input{bibliography}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% 付録（参考文献の後）
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\appendix
+\input{chapters/appendix}
+\end{document}

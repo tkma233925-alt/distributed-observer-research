@@ -1,0 +1,222 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{数値例とシミュレーション}
+\label{chap:simulation}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+本章では，第\ref{chap:analysis}章で導いた最適化問題\eqref{eq:LMIproblem}に基づく数値例により，提案する重み付き分散オブザーバの有効性を示す．
+
+\section{共通設定}
+\label{sec:common}
+
+\subsection{比較する手法}
+全ノードの重みを等しく固定した従来手法（$\beta_i\equiv1$，以下\textbf{重みなし手法}）と，$c=0.2$ として最適化問題\eqref{eq:LMIproblem}を解いて得られる提案手法（以下\textbf{重み付き手法}）を比較する．
+重みなし手法の $\sigma$ は，$\beta_i\equiv1$ に固定したうえで $\sigma$ だけを最小化した値であり，いずれの手法も $\epsilon=1/(2\sigma)$ とする．
+例1では，参考として通信を行わない場合（$\epsilon=0$）も比較に加える．
+
+\subsection{対象システムとセンサ}
+対象システムとして，次の3次の線形離散時間システムを考える．
+\begin{equation}
+\bfx(k+1)=\begin{bmatrix}1&0.05&0\\0&1&0.05\\-0.1&-0.05&0.95\end{bmatrix}\bfx(k)
++\begin{bmatrix}0\\0\\0.05\end{bmatrix}\bfu(k)
+\end{equation}
+ただし，制御入力は
+\begin{equation}
+\bfu(k)=\begin{bmatrix}1&-2&-2\end{bmatrix}\bfx(k)+\sin(\pi k/40)
+\end{equation}
+で与える．
+各ノードは次の2種類のセンサのいずれかをもち，ノード番号の偶奇によって交互に割り当てられる．
+\begin{itemize}
+\item Type 1（偶数番号のノード）：$\bfy_i(k)=\begin{bmatrix}1&0&0\end{bmatrix}\bfx(k)$（位置のみを観測）
+\item Type 2（奇数番号のノード）：$\bfy_i(k)=\begin{bmatrix}1&1&0\end{bmatrix}\bfx(k)$（位置と速度を観測）
+\end{itemize}
+各センサの局所オブザーバゲインは式\eqref{eq:Kalmangain}により設計し，
+\begin{equation}
+\bfK_i=
+\begin{cases}
+[0.0963,\ -0.0036,\ -0.1463]^\T & \text{（Type 1）}\\
+[0.05,\ 0.0463,\ -0.0499]^\T & \text{（Type 2）}
+\end{cases}
+\end{equation}
+となる．
+% TODO: 設計に用いた W_x, W_{y,i} の値と，シミュレーションでノイズを加えているかを明記する
+
+\subsection{評価方法}
+真の初期状態を $\bfx(0)=[1,1,1]^\T$ とし，各ノードの初期推定値は正規分布 $\Normal(0,3)$ に従ってランダムに生成する．
+% TODO: 3 が分散か標準偏差かをノートブックで確認し，Normal(0, 3 I_3) / Normal(0, 9 I_3) のどちらかに直す
+偶然のばらつきの影響を抑えるため，初期推定値の選び方について12回のモンテカルロ試行を行う．
+シミュレーションの時間は250ステップとする．
+推定精度は，最終時刻 $k=250$ における推定誤差の平均二乗誤差（MSE）で評価する．
+重みなし手法に対する重み付き手法の改善率を
+\begin{equation}
+\frac{\mathrm{MSE}_{\mathrm{old}}-\mathrm{MSE}_{\mathrm{new}}}{\mathrm{MSE}_{\mathrm{old}}}\times100\ [\%]
+\label{eq:improvement}
+\end{equation}
+で定義する．ここで $\mathrm{MSE}_{\mathrm{old}}$，$\mathrm{MSE}_{\mathrm{new}}$ はそれぞれ重みなし手法，重み付き手法のMSEである．
+
+\subsection{二つの例の目的}
+提案手法は $\beta_i$ を最適化することでゲイン係数 $\epsilon\beta_i^{-1}$ を不均一にし，次数の高いノードのゲイン係数を低く抑えつつ，それ以外のノードのゲイン係数を引き上げる．
+この効果を確かめるため，次の二つの例を行う．
+\begin{description}
+\item[例1の目的] 各エッジをランダムに $\mathcal{E}_1$ または $\mathcal{E}_2$ に割り当てたネットワークで，提案手法により低次数ノードのゲイン係数が重みなし手法より引き上げられ，それによってそれらのノードの推定精度が改善されることを示す．
+\item[例2の目的] 各エッジの通信確率をノード間の距離によって定め，現実的な無線センサネットワークを模擬する．
+周辺部のノードは次数が低いうえに，通信確率の低い長距離のエッジに頼らざるを得ず，二重の不利を抱える．
+このような状況でも提案手法が有効であることを確かめる．
+\end{description}
+
+\section{例1：スケールフリーネットワーク}
+\label{sec:example1}
+
+\subsection{ネットワークの設定}
+本例のセンサネットワークは，Barabási--Albert モデル（$m=3$，ノード数 $N=75$）により生成したスケールフリーネットワークであり，216本のエッジをもち，平均次数は5.76である．
+各エッジ $(i,j)\in\mathcal{E}$ は，$p_{i,j}=p_{j,i}$ を保ったままランダムに $\mathcal{E}_1$ または $\mathcal{E}_2$ に割り当てる．
+その結果，$\mathcal{E}_1$ に98本，$\mathcal{E}_2$ に118本のエッジが割り当てられた．
+通信確率は $p_1=0.55$，$p_2=0.45$ とする．
+次数の低い22ノード（ネットワークの約30\%）を\textbf{低次数群}とする（図\ref{fig:topology1}）．
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=0.6\textwidth]{figures/example1_topology.pdf}
+\caption{例1におけるネットワーク構造（赤：低次数群の22ノード，青：それ以外，灰：$\mathcal{E}_1$，橙破線：$\mathcal{E}_2$）}
+\label{fig:topology1}
+\end{figure}
+
+\subsection{最適化結果}
+表\ref{tab:opt1}に最適化結果を示す．
+重み付き手法の $\sigma$ は重みなし手法の約1/5になり，$\epsilon=1/(2\sigma)$ は約4.8倍になった．
+低次数群のゲイン係数の平均は $1.3\times10^{-2}$ から $9.4\times10^{-2}$ へ，約7倍に引き上げられている．
+
+\begin{table}[tb]
+\centering
+\caption{最適化結果（例1）．平均は低次数群についてとったもの}
+\label{tab:opt1}
+\begin{tabular}{c|cc}
+\hline
+ & 重みなし（$\beta_i\equiv1$） & 重み付き \\\hline
+$\sigma$ & 37.96 & 7.97 \\
+$\epsilon=1/(2\sigma)$ & $1.3\times10^{-2}$ & $6.3\times10^{-2}$ \\
+$\beta_i^{-1}$ の平均 & 1.00 & 1.49 \\
+$\epsilon\beta_i^{-1}$ の平均 & $1.3\times10^{-2}$ & $9.4\times10^{-2}$ \\\hline
+\end{tabular}
+\end{table}
+
+\subsection{推定精度}
+表\ref{tab:mse1}に，通信なし（$\epsilon=0$），重みなし手法，重み付き手法のMSEと，重みなし手法に対する重み付き手法の改善率\eqref{eq:improvement}を示す．
+図\ref{fig:time1}に低次数群の推定誤差の時間応答を示す．
+ネットワーク全体のMSEはすべての状態変数について改善しており，低次数群の改善率（30.3〜61.5\%）はネットワーク全体の改善率（23.8〜49.3\%）を上回っている．
+
+\begin{table}[tb]
+\centering
+\caption{$k=250$ におけるMSE（$\times10^{-4}$）と，重みなし手法に対する重み付き手法の改善率（例1）}
+\label{tab:mse1}
+\begin{tabular}{cc|ccc|c}
+\hline
+群 & 状態変数 & 通信なし & 重みなし & 重み付き & 改善率 \\\hline
+ & $x_1$ & 6.98 & 3.02 & 2.02 & 33.1\% \\
+全体 & $x_2$ & 22.7 & 8.21 & 4.16 & 49.3\% \\
+ & $x_3$ & 13.2 & 7.12 & 5.43 & 23.8\% \\\hline
+ & $x_1$ & 7.52 & 3.42 & 1.99 & 41.8\% \\
+低次数群 & $x_2$ & 28.4 & 13.9 & 5.34 & 61.5\% \\
+ & $x_3$ & 13.7 & 9.09 & 6.33 & 30.3\% \\\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/example1_time_response.pdf}
+\caption{例1：低次数群の推定誤差 $\xi_{i,1}(k)$ の時間応答（左：重みなし，右：重み付き）}
+\label{fig:time1}
+\end{figure}
+
+\subsection{考察}
+以上より，例1の目的は達成された．
+すなわち，提案手法は，重みなし手法では低く抑えられていた低次数ノードのゲイン係数を引き上げ，それによってそれらのノードの推定精度を改善する．
+ネットワーク全体のMSEも改善していることから，ゲイン係数の再配分は，少なくともネットワーク全体としての推定精度を損なうものではない．
+
+\section{例2：距離に依存する通信確率をもつネットワーク}
+\label{sec:example2}
+
+\subsection{ネットワークの設定}
+本例では，$N=75$ 個のノードを，原点を中心とする2次元正規分布（標準偏差0.5）から $X$-$Y$ 平面上にサンプリングして配置した．
+ノード間の距離 $d_{i,j}$ に応じて，次の通信規則を設定する．
+\begin{itemize}
+\item $d_{i,j}<\bar{d}_1=0.2$：エッジを $\mathcal{E}_1$ に割り当て，通信確率を $p_1=0.8$ とする．
+\item $\bar{d}_1\leq d_{i,j}<\bar{d}_2=0.42$：エッジを $\mathcal{E}_2$ に割り当て，通信確率を $p_2=0.3$ とする．
+\item $d_{i,j}\geq\bar{d}_2$：エッジを張らない．
+\end{itemize}
+その結果，533本のエッジが生成され，$\mathcal{E}_1$ に144本，$\mathcal{E}_2$ に389本が属する（図\ref{fig:topology2}）．
+以下では，$\mathcal{E}_1$，$\mathcal{E}_2$ のエッジをそれぞれ\textbf{高品質エッジ}，\textbf{低品質エッジ}と呼ぶ．
+単位面積あたりのノード密度は原点に近いほど高いので，中心付近のノードは次数が高く高品質エッジを多くもつ一方，周辺部のノードは次数が低く，主に低品質エッジでつながっている．
+ただし，密度が原点から離れるにつれて減少するのは期待値としての性質であり，有限個の標本では局所的な密集が生じうる．
+原点から遠い22ノード（ネットワークの約30\%）を\textbf{周辺群}とする．
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/example2_positions_topology.pdf}
+\caption{例2におけるノード配置とネットワーク構造（左：$X$-$Y$ 位置，右：ネットワーク構造；灰：$\mathcal{E}_1$，橙破線：$\mathcal{E}_2$）}
+\label{fig:topology2}
+\end{figure}
+
+\subsection{最適化結果と推定精度}
+表\ref{tab:opt2}，表\ref{tab:mse2}に，それぞれ最適化結果とMSEを示す．
+重み付き手法の $\sigma$ は重みなし手法の約0.28倍になり，周辺群のゲイン係数の平均は $1.5\times10^{-2}$ から $1.1\times10^{-1}$ へ，7倍以上に引き上げられている．
+すべての状態変数についてMSEが重みなし手法より改善しており，低次数と低通信品質という二重の不利を抱える周辺群の改善率（28.7〜43.8\%）は，ネットワーク全体の改善率（20.3〜25.0\%）を上回っている．
+
+\begin{table}[tb]
+\centering
+\caption{最適化結果（例2）．平均は周辺群についてとったもの}
+\label{tab:opt2}
+\begin{tabular}{c|cc}
+\hline
+ & 重みなし（$\beta_i\equiv1$） & 重み付き \\\hline
+$\sigma$ & 33.35 & 9.39 \\
+$\epsilon=1/(2\sigma)$ & $1.5\times10^{-2}$ & $5.3\times10^{-2}$ \\
+$\beta_i^{-1}$ の平均 & 1.00 & 2.11 \\
+$\epsilon\beta_i^{-1}$ の平均 & $1.5\times10^{-2}$ & $1.1\times10^{-1}$ \\\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[tb]
+\centering
+\caption{$k=250$ におけるMSE（$\times10^{-4}$）と，重みなし手法に対する重み付き手法の改善率（例2）}
+\label{tab:mse2}
+\begin{tabular}{cc|cc|c}
+\hline
+群 & 状態変数 & 重みなし & 重み付き & 改善率 \\\hline
+ & $x_1$ & 2.45 & 1.95 & 20.3\% \\
+全体 & $x_2$ & 4.83 & 3.62 & 25.0\% \\
+ & $x_3$ & 6.21 & 4.69 & 24.4\% \\\hline
+ & $x_1$ & 3.78 & 2.69 & 28.7\% \\
+周辺群 & $x_2$ & 8.71 & 4.89 & 43.8\% \\
+ & $x_3$ & 7.50 & 4.77 & 36.4\% \\\hline
+\end{tabular}
+\end{table}
+
+\subsection{通信品質とゲイン係数の関係}
+本設定では次数と通信品質が相関しているので，通信品質がゲイン係数に与える影響を分けて調べる．
+ノード $i$ の\textbf{低品質率}を
+\begin{equation}
+\rho_i=\frac{|\{j\in\mathcal{N}_i\mid(i,j)\in\mathcal{E}_2\}|}{|\mathcal{N}_i|}
+\end{equation}
+すなわちノード $i$ に接続するエッジのうち低品質エッジが占める割合と定義する．
+図\ref{fig:degain}に，$\rho_i$ の上位1/3と下位1/3のノードについて，ゲイン係数と次数の関係を示す．
+同じ次数であれば，$\rho_i$ の大きいノードほど大きなゲイン係数が与えられている．
+すなわち，通信の成功頻度が低いノードほど，1回の通信あたりの修正量が大きく割り当てられている．
+また，どちらの群でも次数が高くなるほどゲイン係数は小さくなり，第\ref{chap:analysis}章で述べた傾向と整合している．
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=0.7\textwidth]{figures/example2_degree_gain.pdf}
+\caption{例2：低品質率 $\rho_i$ の上位1/3（赤，$\rho_i\geq0.85$）と下位1/3（青，$\rho_i\leq0.70$）のノード（各25ノード）について，ゲイン係数 $\epsilon\beta_i^{-1}$ と次数の関係．実線は幅3の次数区間ごとの平均，破線は重みなし手法のゲイン $\epsilon$}
+\label{fig:degain}
+\end{figure}
+
+\subsection{考察}
+以上より，例2の目的は達成された．
+すなわち，低次数かつ低通信確率のノードが存在する，現実的な無線センサネットワークを模擬した状況においても，提案手法はそれらのノードのゲイン係数を引き上げ，それらのノードとネットワーク全体の双方の推定精度を改善する．
+
+\section{二つの例のまとめ}
+
+二つの例のいずれでも，重み付き手法は重みなし手法より $\sigma$ を大きく減らし，不利な条件にあるノード群（例1の低次数群，例2の周辺群）のゲイン係数を約7倍に引き上げた．
+その結果，それらのノード群の改善率はネットワーク全体の改善率を上回った．
+ただし，二つの例ではネットワークの生成法，ノード密度，通信確率，注目するノード群の選び方がすべて異なるので，改善率の大きさを例の間で直接比べることはできない．
+二つの例の結果は，提案手法が不利な条件にあるノードに協調の効果を重点的に配分するという解釈と整合している．
